@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>멀티모달 OCR 분석 대시보드 포털</title>
+    <!-- Noto Sans KR 폰트 로드 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        /* 솜사탕 하이틴 다이어리 테마 배색 (핑크 50%, 민트 25%, 하늘색 25%) */
+        :root {
+            --pastel-pink: #FFD6E0;
+            --hover-pink: #FFB3C1;
+            --pastel-mint: #C9FFE5;
+            --hover-mint: #A3F7BF;
+            --pastel-blue: #D6E6FF;
+            --hover-blue: #A3D2FF;
+            --bg-color: #F8F9FD;
+            --text-dark: #3D405B;
+            --text-muted: #7F849F;
+            --border-light: #E2E6F3;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            line-height: 1.6;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* 헤더 스타일 - 하이틴 팝 그라데이션 명세 */
+        header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .main-title {
+            font-size: 38px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .sub-title {
+            font-size: 15px;
+            color: var(--text-muted);
+            background: #FFFFFF;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid var(--border-light);
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        /* 그리드 영역 - 핑크 50% (카드 2개), 민트 25% (카드 1개), 하늘색 25% (카드 1개) */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .kpi-card {
+            background: #FFFFFF;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1.5px solid var(--border-light);
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+
+        /* 1. 핑크 카드 (총 2개 - 50%) */
+        .card-pink {
+            border-top: 5px solid var(--pastel-pink);
+        }
+        .card-pink:hover {
+            transform: translateY(-4px);
+            border-color: var(--hover-pink);
+            background: linear-gradient(135deg, #FFFFFF 0%, #FFF0F2 100%);
+            box-shadow: 0 10px 25px rgba(255, 179, 193, 0.2);
+        }
+
+        /* 2. 민트 카드 (1개 - 25%) */
+        .card-mint {
+            border-top: 5px solid var(--pastel-mint);
+        }
+        .card-mint:hover {
+            transform: translateY(-4px);
+            border-color: var(--hover-mint);
+            background: linear-gradient(135deg, #FFFFFF 0%, #F0FFF4 100%);
+            box-shadow: 0 10px 25px rgba(163, 247, 191, 0.2);
+        }
+
+        /* 3. 하늘색 카드 (1개 - 25%) */
+        .card-blue {
+            border-top: 5px solid var(--pastel-blue);
+        }
+        .card-blue:hover {
+            transform: translateY(-4px);
+            border-color: var(--hover-blue);
+            background: linear-gradient(135deg, #FFFFFF 0%, #F0F5FF 100%);
+            box-shadow: 0 10px 25px rgba(163, 210, 255, 0.2);
+        }
+
+        .card-title {
+            font-size: 13px;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 6px;
+        }
+
+        .card-desc {
+            font-size: 11px;
+            color: #A4AAB7;
+        }
+
+        /* 메인 컨텐츠 영역 - 다이어리 감성의 화이트 보드 */
+        .board {
+            background: #FFFFFF;
+            border-radius: 20px;
+            padding: 40px;
+            border: 1.5px solid var(--border-light);
+            margin-bottom: 40px;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            border-bottom: 2.5px solid var(--pastel-blue);
+            padding-bottom: 10px;
+            display: inline-block;
+        }
+
+        /* 다운로드 리스트 스타일 */
+        .download-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .download-item {
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #FFFFFF;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        /* 아이템 호버 시 파스텔 민트/핑크로 부드럽게 전이 */
+        .download-item:hover {
+            border-color: var(--hover-pink);
+            background-color: #FFFDFE;
+            transform: translateX(3px);
+        }
+
+        .file-info h4 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 4px;
+        }
+
+        .file-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .btn-download {
+            background-color: var(--pastel-pink);
+            color: var(--text-dark);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .download-item:hover .btn-download {
+            background-color: var(--hover-pink);
+            color: #FFFFFF;
+        }
+
+        /* 실행 가이드 코드 블럭 */
+        .code-box {
+            background: #F4F6F9;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: monospace;
+            font-size: 13.5px;
+            color: #2F3E46;
+            border-left: 5px solid var(--pastel-blue);
+            overflow-x: auto;
+            margin-bottom: 25px;
+        }
+
+        .info-note {
+            background: #FFFDF0;
+            border: 1px solid #FFEAA7;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 13.5px;
+            color: #6C5B3E;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 50px;
+        }
+
+        /* 반응형 모바일 대처 */
+        @media (max-width: 768px) {
+            .grid-container {
+                grid-template-columns: 1fr;
+            }
+            .download-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 1. 헤더 영역 -->
+        <header>
+            <h1 class="main-title">멀티모달 OCR 분석 대시보드</h1>
+            <div class="sub-title">Project 2: 영수증 및 수기 설문지 이미지 OCR 분석, 데이터 전처리 효과 검증 및 결측치 자동 보정 비즈니스 솔루션</div>
+        </header>
+
+        <!-- 2. 황금 비율 KPI 카드 4중 블록 (핑크 50 / 민트 25 / 하늘색 25) -->
+        <div class="grid-container">
+            <div class="kpi-card card-pink">
+                <div class="card-title">총 분석 문서 수 (Total Docs)</div>
+                <div class="card-value">240건</div>
+                <div class="card-desc">필터 적용 수집 데이터 총계</div>
+            </div>
+            <div class="kpi-card card-mint">
+                <div class="card-title">평균 OCR 신뢰도 (Avg Confidence)</div>
+                <div class="card-value">98.58%</div>
+                <div class="card-desc">이미지 전처리 적용 후 판독도</div>
+            </div>
+            <div class="kpi-card card-pink">
+                <div class="card-title">결측치 자동보완 완료 (Imputed Fields)</div>
+                <div class="card-value">468건</div>
+                <div class="card-desc">동일 부서 평균 기반 유실 복원</div>
+            </div>
+            <div class="kpi-card card-blue">
+                <div class="card-title">평균 설문 만족도 (Avg Satisfaction)</div>
+                <div class="card-value">4.22 / 5.0</div>
+                <div class="card-desc">종합 설문지 점수 평균 수치</div>
+            </div>
+        </div>
+
+        <!-- 3. 산출물 다운로드 포털 영역 -->
+        <div class="board">
+            <h2 class="section-title">📂 프로젝트 최종 산출물 포털</h2>
+            <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 25px;">
+                프로젝트 파이프라인 가동을 거쳐 최종 완료된 엑셀 분석본, 품질 평가서, 화면 검사 리포트 및 대시보드 스크립트 모음집입니다. 다운로드하여 바로 확인해 보세요.
+            </p>
+
+            <div class="download-grid">
+                <!-- 1. 패키지 ZIP -->
+                <a href="final_output.zip" class="download-item">
+                    <div class="file-info">
+                        <h4>🎁 통합 완료 패키지 (ZIP)</h4>
+                        <p>final_output.zip (모든 산출물 단일 압축)</p>
+                    </div>
+                    <span class="btn-download">다운로드</span>
+                </a>
+
+                <!-- 2. 정제 데이터 엑셀 -->
+                <a href="final_output/ocr_cleaned_dataset.xlsx" class="download-item">
+                    <div class="file-info">
+                        <h4>📊 정제 완료 데이터셋 (Excel)</h4>
+                        <p>날짜 표준화 및 부서 보정 완료 정합본</p>
+                    </div>
+                    <span class="btn-download">다운로드</span>
+                </a>
+
+                <!-- 3. 품질 평가 엑셀 -->
+                <a href="final_output/ocr_quality_report.xlsx" class="download-item">
+                    <div class="file-info">
+                        <h4>📈 OCR 품질 평가 보고서 (Excel)</h4>
+                        <p>GT 대비 판독율 통계 데이터</p>
+                    </div>
+                    <span class="btn-download">다운로드</span>
+                </a>
+
+                <!-- 4. 한글 품질 분석 요약 -->
+                <a href="final_output/ocr_quality_summary.txt" class="download-item" target="_blank">
+                    <div class="file-info">
+                        <h4>📝 OCR 품질 분석 요약본 (TXT)</h4>
+                        <p>품질 성과 요약 및 분석 한글 원본</p>
+                    </div>
+                    <span class="btn-download">보기/받기</span>
+                </a>
+
+                <!-- 5. 대시보드 실행 코드 -->
+                <a href="final_output/vision_dashboard.py" class="download-item" target="_blank">
+                    <div class="file-info">
+                        <h4>🖥️ Streamlit 대시보드 스크립트 (PY)</h4>
+                        <p>솜사탕 하이틴 키치 에디션 대시보드 소스</p>
+                    </div>
+                    <span class="btn-download">소스 보기</span>
+                </a>
+
+                <!-- 6. 화면 무결성 가이드 -->
+                <a href="final_output/dashboard_visual_check.txt" class="download-item" target="_blank">
+                    <div class="file-info">
+                        <h4>📄 화면 무결성 검증서 (TXT)</h4>
+                        <p>반응형 및 가시성 정밀 자가 평가 리포트</p>
+                    </div>
+                    <span class="btn-download">상세 보기</span>
+                </a>
+            </div>
+
+            <!-- 4. 로컬 구동 매뉴얼 영역 -->
+            <h2 class="section-title">🚀 Streamlit 대시보드 로컬 실행 방법</h2>
+            <p style="font-size: 14px; color: var(--text-dark); margin-bottom: 15px; font-weight: bold;">
+                가장 힙한 솜사탕 하이틴 디자인의 실시간 대시보드를 로컬 환경에서 기동하는 방법입니다.
+            </p>
+
+            <div class="code-box">
+# 1. 깃 저장소 복제 또는 다운로드한 ZIP 파일 압축 해제
+cd ocr_project
+
+# 2. 파이썬 가상환경 생성 및 활성화
+python -m venv .venv
+.\.venv\Scripts\activate
+
+# 3. 핵심 의존성 패키지 일괄 설치
+pip install -r requirements.txt
+
+# 4. 솜사탕 하이틴 대시보드 실시간 실행!
+streamlit run app/vision_dashboard.py
+            </div>
+
+            <div class="info-note">
+                💡 <strong>안내 사항:</strong> Streamlit 대시보드는 실시간 파이썬 백엔드 가동이 요구되므로, 웹 브라우저에서 직접 가동되는 대신 정적 페이지에서 해당 파일들을 다운로드하여 터미널 상에서 단 1분 만에 위 명령어로 구동해 보실 수 있습니다.
+            </div>
+        </div>
+
+        <!-- 5. 푸터 영역 -->
+        <footer>
+            <p>© 2026 Multimodal OCR Analytical Dashboard Portal - Curated with Sweet High-teen Kitsch 🍭</p>
+        </footer>
+    </div>
+</body>
+</html>
